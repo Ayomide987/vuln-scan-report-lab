@@ -1,0 +1,12 @@
+{
+  "name": "vuln-scan-report-lab",
+  "version": "1.0.0",
+  "description": "Lightweight defensive web security scanner (lab) — localhost by default, benign probes, JSON + Markdown reports. Zero dependencies.",
+  "private": true,
+  "scripts": {
+    "test": "node --test test/scanner.test.js",
+    "scan:fixture": "node src/cli.js --fixture misconfigured --out REPORT.md --json report.json",
+    "scan:hardened": "node src/cli.js --fixture hardened"
+  },
+  "engines": { "node": ">=18" }
+}

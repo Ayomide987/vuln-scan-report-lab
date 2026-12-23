@@ -1,0 +1,156 @@
+{
+  "target": "http://127.0.0.1:37163/",
+  "scannedAt": "2026-12-23T11:52:40.143Z",
+  "durationMs": 36,
+  "checksRun": [
+    "security-headers",
+    "cookie-flags",
+    "banner-disclosure",
+    "cors",
+    "sensitive-paths",
+    "reflected-input",
+    "open-redirect",
+    "http-methods",
+    "mixed-content",
+    "robots-txt"
+  ],
+  "skipped": [
+    "hsts (target is http)",
+    "tls (target is http)"
+  ],
+  "bySeverity": {
+    "critical": 0,
+    "high": 3,
+    "medium": 5,
+    "low": 5,
+    "info": 1
+  },
+  "findings": [
+    {
+      "id": "CORS-WILDCARD-CREDS",
+      "severity": "high",
+      "cwe": "CWE-942",
+      "title": "CORS wildcard origin with credentials",
+      "description": "Access-Control-Allow-Origin: * combined with Allow-Credentials: true is a dangerous misconfiguration signal (browsers reject the combination, but it indicates broken CORS logic that often also reflects arbitrary origins).",
+      "evidence": "Origin probe -> Access-Control-Allow-Origin: * ; Access-Control-Allow-Credentials: true",
+      "remediation": "Allowlist exact trusted origins; never combine wildcard with credentials."
+    },
+    {
+      "id": "PATH-EXPOSURE",
+      "severity": "high",
+      "cwe": "CWE-538",
+      "title": "Exposed .git directory",
+      "description": "Sensitive file is publicly readable. Treat any secrets inside as compromised and rotate them.",
+      "evidence": "GET /.git/HEAD -> 200 (21 bytes, content signature matched)",
+      "remediation": "Block dotfiles at the web server, remove from web root, rotate exposed secrets."
+    },
+    {
+      "id": "PATH-EXPOSURE",
+      "severity": "high",
+      "cwe": "CWE-538",
+      "title": "Exposed .env file",
+      "description": "Sensitive file is publicly readable. Treat any secrets inside as compromised and rotate them.",
+      "evidence": "GET /.env -> 200 (34 bytes, content signature matched)",
+      "remediation": "Block dotfiles at the web server, remove from web root, rotate exposed secrets."
+    },
+    {
+      "id": "COOKIE-FLAGS",
+      "severity": "medium",
+      "cwe": "CWE-614",
+      "title": "Cookie \"session\" missing flags: HttpOnly, SameSite",
+      "description": "Session cookies without HttpOnly are readable by injected script; without Secure/SameSite they travel further than intended.",
+      "evidence": "Set-Cookie: session=lab-session-value; Path=/",
+      "remediation": "Set session cookies with HttpOnly; Secure; SameSite=Lax (or Strict where possible)."
+    },
+    {
+      "id": "HDR-CSP",
+      "severity": "medium",
+      "cwe": "CWE-693",
+      "title": "Missing Content-Security-Policy",
+      "description": "No CSP header: the browser has no policy restricting script/resource origins, weakening XSS defence-in-depth.",
+      "evidence": "Content-Security-Policy header absent on http://127.0.0.1:37163/",
+      "remediation": "Add a restrictive CSP, e.g. default-src 'self'; object-src 'none'; base-uri 'self', tuned per app."
+    },
+    {
+      "id": "HDR-FRAME",
+      "severity": "medium",
+      "cwe": "CWE-1021",
+      "title": "No clickjacking protection",
+      "description": "Page can be framed by other origins (no X-Frame-Options, no CSP frame-ancestors).",
+      "evidence": "X-Frame-Options absent and CSP has no frame-ancestors directive.",
+      "remediation": "Add Content-Security-Policy: frame-ancestors 'none' (or 'self') and/or X-Frame-Options: DENY."
+    },
+    {
+      "id": "OPEN-REDIRECT",
+      "severity": "medium",
+      "cwe": "CWE-601",
+      "title": "Open redirect via parameter",
+      "description": "The app redirects to an attacker-supplied external URL — useful for phishing with a trusted domain.",
+      "evidence": "GET /redirect?next=https%3A%2F%2Fredirect-probe.example.invalid%2Flanding -> 302 Location: https://redirect-probe.example.invalid/landing",
+      "remediation": "Allowlist relative paths only for redirect parameters; reject absolute/external URLs."
+    },
+    {
+      "id": "REFLECTED-INPUT",
+      "severity": "medium",
+      "cwe": "CWE-79",
+      "title": "User input reflected without encoding (possible XSS)",
+      "description": "A harmless marker containing <>\"' was reflected unescaped. This indicates missing output encoding; confirm manually in a browser context before calling it XSS.",
+      "evidence": "GET /search?q=vulnlab-marker%3C%3E%22'-7f3a9 reflected marker verbatim.",
+      "remediation": "Contextually encode all reflected input (HTML-escape at minimum); add CSP as defence-in-depth."
+    },
+    {
+      "id": "BANNER-DISCLOSURE",
+      "severity": "low",
+      "cwe": "CWE-200",
+      "title": "Server technology/version disclosure",
+      "description": "Version banners help attackers fingerprint known-vulnerable components. Low risk alone; useful triage signal.",
+      "evidence": "Server: Apache/2.4.49 (Unix) ; X-Powered-By: Express",
+      "remediation": "Remove X-Powered-By and strip version numbers from Server headers."
+    },
+    {
+      "id": "HDR-REFERRER",
+      "severity": "low",
+      "cwe": "CWE-200",
+      "title": "Missing Referrer-Policy",
+      "description": "Full URLs (possibly containing tokens/ids) may leak to third parties via the Referer header.",
+      "evidence": "Referrer-Policy header absent.",
+      "remediation": "Add Referrer-Policy: strict-origin-when-cross-origin or no-referrer."
+    },
+    {
+      "id": "HDR-XCTO",
+      "severity": "low",
+      "cwe": "CWE-693",
+      "title": "Missing X-Content-Type-Options: nosniff",
+      "description": "Browsers may MIME-sniff responses into executable content types.",
+      "evidence": "X-Content-Type-Options: (absent)",
+      "remediation": "Add X-Content-Type-Options: nosniff to all responses."
+    },
+    {
+      "id": "HTTP-TRACE",
+      "severity": "low",
+      "cwe": "CWE-693",
+      "title": "HTTP TRACE method enabled",
+      "description": "TRACE can aid cross-site tracing attacks in legacy contexts; no reason to enable it.",
+      "evidence": "TRACE / -> 200",
+      "remediation": "Disable TRACE (and other unused methods) at the server/proxy."
+    },
+    {
+      "id": "PATH-EXPOSURE",
+      "severity": "low",
+      "cwe": "CWE-538",
+      "title": "Admin path reachable without authentication challenge",
+      "description": "Admin interface answers unauthenticated requests with 200. Confirm it enforces strong auth + MFA; exposure alone is not a breach.",
+      "evidence": "GET /admin -> 200 (45 bytes, content signature matched)",
+      "remediation": "Require authentication + MFA; consider IP allowlisting / SSO for admin surfaces."
+    },
+    {
+      "id": "ROBOTS-SENSITIVE",
+      "severity": "info",
+      "cwe": "CWE-200",
+      "title": "robots.txt advertises sensitive paths",
+      "description": "robots.txt is public and not an access control. Listing admin/backup paths tells attackers where to look.",
+      "evidence": "Disallow entries: /admin, /backup",
+      "remediation": "Remove sensitive paths from robots.txt; protect them with real authentication."
+    }
+  ]
+}
